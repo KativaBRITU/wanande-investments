@@ -149,8 +149,17 @@ async function loadEvents() {
     }
 
     el.innerHTML = events.map(ev => {
-      const date = new Date(ev.timestamp + 'Z').toLocaleString('en-GB', {
-        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+      let date = '—';
+      try {
+          if (ev.timestamp) {
+              const d = new Date(ev.timestamp);
+              if (!isNaN(d.getTime())) {
+                  date = d.toLocaleString('en-GB', {
+                      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+                  });
+              }
+          }
+      } catch(e) {}
       });
       
       // Show the User-Agent if it exists
