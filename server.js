@@ -22,7 +22,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Rate Limiting
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
+    windowMs: 50 * 60 * 1000,
     max: 100,
     message: 'Too many requests from this IP, please try again later.'
 });
@@ -58,3 +58,5 @@ app.listen(PORT, '0.0.0.0', () => {
     console.log('Admin login:  http://localhost:' + PORT + '/admin');
     console.log('Ops Console:  http://localhost:' + PORT + '/ops-7721');
 });
+// Increase server timeout to 5 minutes for large uploads
+server.timeout = 300000; 

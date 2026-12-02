@@ -128,6 +128,7 @@
   <h2>WANANDE<br>ADMIN</h2>
   <button class="nav-link active" onclick="showTab('designs')">📐 My Designs</button>
   <button class="nav-link" onclick="showTab('add')">➕ Add New Design</button>
+
   <button class="nav-link" onclick="showTab('enquiries')">📩 Enquiries <span id="enqBadge" style="display:none;background:#b3261e;color:#fff;border-radius:10px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">0</span></button>
   <div class="spacer"></div>
   <a href="/" class="nav-link" style="text-align:center;">👁 View Public Site</a>
@@ -139,6 +140,13 @@
     <h1 id="pageTitle">My Designs</h1>
     <button class="btn-primary" id="addBtn" onclick="openForm()">+ Add New Design</button>
   </div>
+<div class="header-row">
+    <h1 id="pageTitle">My Designs</h1>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-primary" onclick="openBulkUpload()" style="background:#1a5fb4; color:#fff;">📦 Bulk Upload</button>
+      <button class="btn-primary" id="addBtn" onclick="openForm()">+ Add New Design</button>
+    </div>
+  </div>
 
   <div class="grid" id="grid">
     <div class="empty-state"><h3>Loading designs...</h3></div>
@@ -148,6 +156,7 @@
     <div id="enquiriesList"></div>
   </div>
 </main>
+
 
 <!-- Add/Edit Modal -->
 <div class="modal-overlay" id="modalOverlay">
@@ -159,6 +168,43 @@
       <label>Title *</label>
       <input type="text" id="f_title" placeholder="e.g., Modern Kitchen">
     </div>
+<!-- Bulk Upload Modal -->
+<div class="modal-overlay" id="bulkOverlay">
+  <div class="modal" style="max-width: 600px;">
+    <button class="modal-close" onclick="closeBulkUpload()">×</button>
+    <h3>Bulk Upload Images</h3>
+    <p style="color:#888; font-size:0.9rem; margin-bottom:15px;">Select up to 1,000 images. We will process them sequentially in the background to prevent server crashes.</p>
+    
+    <div class="form-group">
+      <label>Default Category for all images *</label>
+      <select id="bulk_category">
+        <option value="Construction & Renovation">Construction & Renovation</option>
+        <option value="Joinery & Carpentry">Joinery & Carpentry</option>
+        <option value="Electrical Wiring">Electrical Wiring</option>
+        <option value="Home Appliances">Home Appliances</option>
+        <option value="Welding & Metal Fabrication">Welding & Metal Fabrication</option>
+        <option value="General Maintenance">General Maintenance</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Select Images</label>
+      <input type="file" id="bulk_files" multiple accept="image/*" style="padding:10px; border:2px dashed #ccc; width:100%; cursor:pointer;">
+    </div>
+
+    <div id="bulk_progress" style="display:none; margin-top:20px;">
+      <div style="background:#eee; border-radius:10px; height:20px; overflow:hidden;">
+        <div id="bulk_bar" style="background:#c9a56a; height:100%; width:0%; transition:width 0.3s;"></div>
+      </div>
+      <p id="bulk_status" style="text-align:center; font-size:0.85rem; margin-top:8px; color:#555;">Ready...</p>
+    </div>
+
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="btn-secondary" onclick="closeBulkUpload()">Cancel</button>
+      <button class="btn-primary" id="bulk_upload_btn" onclick="startBulkUpload()">Start Upload</button>
+    </div>
+  </div>
+</div>
     <div class="form-group">
       <label>Category *</label>
       <select id="f_category">
@@ -472,6 +518,101 @@
   let toastTimer;
   function toast(msg, isError = false) { const el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3500); }
   function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// ============ BULK UPLOAD ============
+let isBulkUploading = false;
+
+function openBulkUpload() {
+    if (isBulkUploading) return toast('Please wait for the current upload to finish', true);
+    document.getElementById('bulkOverlay').classList.add('active');
+    document.getElementById('bulk_files').value = '';
+    document.getElementById('bulk_progress').style.display = 'none';
+    document.getElementById('bulk_upload_btn').disabled = false;
+    document.getElementById('bulk_upload_btn').textContent = 'Start Upload';
+}
+
+function closeBulkUpload() {
+    if (isBulkUploading) return toast('Cannot close while uploading', true);
+    document.getElementById('bulkOverlay').classList.remove('active');
+}
+
+async function startBulkUpload() {
+    const files = document.getElementById('bulk_files').files;
+    const category = document.getElementById('bulk_category').value;
+    
+    if (!files.length) return toast('Please select at least one image', true);
+    
+    isBulkUploading = true;
+    const btn = document.getElementById('bulk_upload_btn');
+    const progressBar = document.getElementById('bulk_bar');
+    const statusText = document.getElementById('bulk_status');
+    const progressContainer = document.getElementById('bulk_progress');
+    
+    btn.disabled = true;
+    btn.textContent = 'Uploading...';
+    progressContainer.style.display = 'block';
+    
+    let successCount = 0;
+    let failCount = 0;
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        // Update UI
+        const percent = Math.round(((i) / files.length) * 100);
+        progressBar.style.width = percent + '%';
+        statusText.textContent = `Uploading ${i + 1} of ${files.length}: ${file.name}`;
+        
+        try {
+            // 1. Upload the image file
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const uploadRes = await fetch('/api/auth/upload', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: formData
+            });
+            
+            if (!uploadRes.ok) throw new Error('Image upload failed');
+            const uploadData = await uploadRes.json();
+            
+            // 2. Create the design record in the database
+            const designPayload = {
+                title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension for title
+                category: category,
+                description: 'Bulk uploaded image',
+                image_url: uploadData.url,
+                price: 0,
+                show_price: false
+            };
+            
+            const designRes = await api('/api/auth/designs', { 
+                method: 'POST', 
+                body: JSON.stringify(designPayload) 
+            });
+            
+            if (!designRes.ok) throw new Error('Database save failed');
+            successCount++;
+            
+        } catch (err) {
+            console.error(`Failed to upload ${file.name}:`, err);
+            failCount++;
+        }
+        
+        // Small 500ms delay between uploads to prevent hammering the server
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    // Finished
+    progressBar.style.width = '100%';
+    progressBar.style.background = '#3fb950';
+    statusText.textContent = `✅ Complete! ${successCount} succeeded, ${failCount} failed.`;
+    btn.textContent = 'Done';
+    isBulkUploading = false;
+    
+    toast(`Bulk upload finished: ${successCount} added.`);
+    loadDesigns(); // Refresh the grid
+}
 
   loadDesigns();
   loadEnquiriesBadge();
