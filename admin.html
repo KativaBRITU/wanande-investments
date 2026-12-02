@@ -30,10 +30,10 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
   .design-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; user-select: none; -webkit-user-drag: none; }
   
-  .design-card .img-wrapper { width: 100%; height: 180px; background-size: cover; background-position: center; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  .design-card .img-wrapper::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(10px); background: rgba(0,0,0,0.15); }
-  .design-card img { max-width: 100%; max-height: 100%; object-fit: contain; position: relative; z-index: 1; display: block; pointer-events: none; }
-  .design-card .no-image { font-size: 2rem; color: #bbb; position: relative; z-index: 1; }
+  /* IMAGE FIX: Fills the box 100%, no blur, no distortion, cuts edges */
+  .design-card .img-wrapper { width: 100%; height: 180px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #000; }
+  .design-card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .design-card .no-image { font-size: 2rem; color: #bbb; }
 
   .design-body { padding: 14px 16px; flex: 1; }
   .design-cat { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #c9a56a; font-weight: 600; }
@@ -128,7 +128,6 @@
   <h2>WANANDE<br>ADMIN</h2>
   <button class="nav-link active" onclick="showTab('designs')">📐 My Designs</button>
   <button class="nav-link" onclick="showTab('add')">➕ Add New Design</button>
-
   <button class="nav-link" onclick="showTab('enquiries')">📩 Enquiries <span id="enqBadge" style="display:none;background:#b3261e;color:#fff;border-radius:10px;padding:1px 7px;font-size:0.7rem;margin-left:4px;">0</span></button>
   <div class="spacer"></div>
   <a href="/" class="nav-link" style="text-align:center;">👁 View Public Site</a>
@@ -138,12 +137,8 @@
 <main class="main">
   <div class="header-row">
     <h1 id="pageTitle">My Designs</h1>
-    <button class="btn-primary" id="addBtn" onclick="openForm()">+ Add New Design</button>
-  </div>
-<div class="header-row">
-    <h1 id="pageTitle">My Designs</h1>
     <div style="display:flex; gap:10px;">
-      <button class="btn-primary" onclick="openBulkUpload()" style="background:#1a5fb4; color:#fff;">📦 Bulk Upload</button>
+      <button class="btn-primary" id="bulkBtn" onclick="openBulkUpload()" style="background:#1a5fb4; color:#fff;">📦 Bulk Upload</button>
       <button class="btn-primary" id="addBtn" onclick="openForm()">+ Add New Design</button>
     </div>
   </div>
@@ -157,7 +152,6 @@
   </div>
 </main>
 
-
 <!-- Add/Edit Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" style="position:relative;">
@@ -168,12 +162,58 @@
       <label>Title *</label>
       <input type="text" id="f_title" placeholder="e.g., Modern Kitchen">
     </div>
+    <div class="form-group">
+      <label>Category *</label>
+      <select id="f_category">
+        <option value="Construction & Renovation">Construction & Renovation</option>
+        <option value="Joinery & Carpentry">Joinery & Carpentry</option>
+        <option value="Electrical Wiring">Electrical Wiring</option>
+        <option value="Home Appliances">Home Appliances</option>
+        <option value="Welding & Metal Fabrication">Welding & Metal Fabrication</option>
+        <option value="General Maintenance">General Maintenance</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Image (optional) — upload from device OR paste URL</label>
+      <div class="image-picker" id="imagePicker" onclick="document.getElementById('f_image_file').click()">
+        <input type="file" id="f_image_file" accept="image/*" onchange="onFileChosen(event)">
+        <label class="image-picker-label" id="imagePickerLabel" for="f_image_file">
+          <span class="icon">📷</span>
+          <span>Click to choose a file (max 15MB)</span>
+        </label>
+        <img class="image-preview" id="imagePreview" style="display:none;">
+      </div>
+      <div class="image-divider"><span class="or-text">OR paste an image URL</span></div>
+      <input type="text" id="f_image_url" placeholder="https://example.com/image.jpg" oninput="onUrlChanged()">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="f_description" placeholder="Describe this design..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Price (N$)</label>
+      <input type="number" id="f_price" placeholder="0" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <div class="checkbox-row">
+        <input type="checkbox" id="f_show_price">
+        <label for="f_show_price" style="margin:0;">Show price on public gallery</label>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeForm()">Cancel</button>
+      <button class="btn-primary" onclick="saveDesign()" id="saveBtn">Save Design</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bulk Upload Modal -->
 <div class="modal-overlay" id="bulkOverlay">
   <div class="modal" style="max-width: 600px;">
     <button class="modal-close" onclick="closeBulkUpload()">×</button>
     <h3>Bulk Upload Images</h3>
-    <p style="color:#888; font-size:0.9rem; margin-bottom:15px;">Select up to 1,000 images. We will process them sequentially in the background to prevent server crashes.</p>
+    <p style="color:#888; font-size:0.9rem; margin-bottom:15px;">Select multiple images. We will process them sequentially in the background to prevent server crashes.</p>
     
     <div class="form-group">
       <label>Default Category for all images *</label>
@@ -205,51 +245,6 @@
     </div>
   </div>
 </div>
-    <div class="form-group">
-      <label>Category *</label>
-      <select id="f_category">
-        <option value="Construction & Renovation">Construction & Renovation</option>
-        <option value="Joinery & Carpentry">Joinery & Carpentry</option>
-        <option value="Electrical Wiring">Electrical Wiring</option>
-        <option value="Home Appliances">Home Appliances</option>
-        <option value="Welding & Metal Fabrication">Welding & Metal Fabrication</option>
-        <option value="General Maintenance">General Maintenance</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Image (optional) — upload from device OR paste URL</label>
-      <div class="image-picker" id="imagePicker" onclick="document.getElementById('f_image_file').click()">
-        <input type="file" id="f_image_file" accept="image/*" onchange="onFileChosen(event)">
-        <label class="image-picker-label" id="imagePickerLabel" for="f_image_file">
-          <span class="icon">📷</span>
-          <span>Click to choose a file (JPG, PNG, WEBP — max 15MB)</span>
-        </label>
-        <img class="image-preview" id="imagePreview" style="display:none;">
-      </div>
-      <div class="image-divider"><span class="or-text">OR paste an image URL</span></div>
-      <input type="text" id="f_image_url" placeholder="https://example.com/image.jpg" oninput="onUrlChanged()">
-    </div>
-    <div class="form-group">
-      <label>Description</label>
-      <textarea id="f_description" placeholder="Describe this design..."></textarea>
-    </div>
-    <div class="form-group">
-      <label>Price (N$)</label>
-      <input type="number" id="f_price" placeholder="0" min="0" step="0.01">
-    </div>
-    <div class="form-group">
-      <div class="checkbox-row">
-        <input type="checkbox" id="f_show_price">
-        <label for="f_show_price" style="margin:0;">Show price on public gallery</label>
-      </div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeForm()">Cancel</button>
-      <button class="btn-primary" onclick="saveDesign()" id="saveBtn">Save Design</button>
-    </div>
-  </div>
-</div>
 
 <div class="toast" id="toast"></div>
 
@@ -265,6 +260,7 @@
   let editingId = null;
   let selectedFile = null;
   let existingImageUrl = '';
+  let isBulkUploading = false;
 
   async function api(path, options = {}) {
     const res = await fetch(path, {
@@ -288,9 +284,7 @@
     if (!designs.length) { grid.innerHTML = '<div class="empty-state"><h3>No designs yet</h3><p>Click "+ Add New Design" to start.</p></div>'; return; }
     grid.innerHTML = designs.map(d => {
       const img = d.image_url
-        ? `<div class="img-wrapper" style="background-image: url('${escapeHtml(d.image_url)}');">
-             <img src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.title)}" onerror="this.parentElement.innerHTML='<div class=&quot;no-image&quot;>🖼</div>'">
-           </div>`
+        ? `<div class="img-wrapper"><img src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.title)}" onerror="this.parentElement.innerHTML='<div class=&quot;no-image&quot;>🖼</div>'"></div>`
         : '<div class="img-wrapper"><div class="no-image">🖼</div></div>';
       return `
         <div class="design-card">
@@ -439,6 +433,95 @@
     } catch (e) { toast('Network error', true); }
   }
 
+  // ============ BULK UPLOAD ============
+  function openBulkUpload() {
+    if (isBulkUploading) return toast('Please wait for the current upload to finish', true);
+    document.getElementById('bulkOverlay').classList.add('active');
+    document.getElementById('bulk_files').value = '';
+    document.getElementById('bulk_progress').style.display = 'none';
+    document.getElementById('bulk_upload_btn').disabled = false;
+    document.getElementById('bulk_upload_btn').textContent = 'Start Upload';
+  }
+
+  function closeBulkUpload() {
+    if (isBulkUploading) return toast('Cannot close while uploading', true);
+    document.getElementById('bulkOverlay').classList.remove('active');
+  }
+
+  async function startBulkUpload() {
+    const files = document.getElementById('bulk_files').files;
+    const category = document.getElementById('bulk_category').value;
+    
+    if (!files.length) return toast('Please select at least one image', true);
+    
+    isBulkUploading = true;
+    const btn = document.getElementById('bulk_upload_btn');
+    const progressBar = document.getElementById('bulk_bar');
+    const statusText = document.getElementById('bulk_status');
+    const progressContainer = document.getElementById('bulk_progress');
+    
+    btn.disabled = true;
+    btn.textContent = 'Uploading...';
+    progressContainer.style.display = 'block';
+    
+    let successCount = 0;
+    let failCount = 0;
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        const percent = Math.round(((i) / files.length) * 100);
+        progressBar.style.width = percent + '%';
+        statusText.textContent = `Uploading ${i + 1} of ${files.length}: ${file.name}`;
+        
+        try {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const uploadRes = await fetch('/api/auth/upload', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token },
+                body: formData
+            });
+            
+            if (!uploadRes.ok) throw new Error('Image upload failed');
+            const uploadData = await uploadRes.json();
+            
+            const designPayload = {
+                title: file.name.replace(/\.[^/.]+$/, ""),
+                category: category,
+                description: 'Bulk uploaded image',
+                image_url: uploadData.url,
+                price: 0,
+                show_price: false
+            };
+            
+            const designRes = await api('/api/auth/designs', { 
+                method: 'POST', 
+                body: JSON.stringify(designPayload) 
+            });
+            
+            if (!designRes.ok) throw new Error('Database save failed');
+            successCount++;
+            
+        } catch (err) {
+            console.error(`Failed to upload ${file.name}:`, err);
+            failCount++;
+        }
+        
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    progressBar.style.width = '100%';
+    progressBar.style.background = '#3fb950';
+    statusText.textContent = `✅ Complete! ${successCount} succeeded, ${failCount} failed.`;
+    btn.textContent = 'Done';
+    isBulkUploading = false;
+    
+    toast(`Bulk upload finished: ${successCount} added.`);
+    loadDesigns();
+  }
+
   function showTab(tab) {
     document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
     const el = document.querySelector(`.nav-link[onclick*="${tab}"]`);
@@ -446,10 +529,11 @@
     const grid = document.getElementById('grid');
     const enquiriesView = document.getElementById('enquiriesView');
     const addBtn = document.getElementById('addBtn');
+    const bulkBtn = document.getElementById('bulkBtn');
 
-    if (tab === 'add') { document.getElementById('pageTitle').textContent = 'Add New Design'; grid.style.display = 'grid'; enquiriesView.style.display = 'none'; addBtn.style.display = 'inline-block'; openForm(); }
-    else if (tab === 'enquiries') { document.getElementById('pageTitle').textContent = 'Client Enquiries'; grid.style.display = 'none'; enquiriesView.style.display = 'block'; addBtn.style.display = 'none'; loadEnquiries(); }
-    else { document.getElementById('pageTitle').textContent = 'My Designs'; grid.style.display = 'grid'; enquiriesView.style.display = 'none'; addBtn.style.display = 'inline-block'; }
+    if (tab === 'add') { document.getElementById('pageTitle').textContent = 'Add New Design'; grid.style.display = 'grid'; enquiriesView.style.display = 'none'; addBtn.style.display = 'inline-block'; bulkBtn.style.display = 'inline-block'; openForm(); }
+    else if (tab === 'enquiries') { document.getElementById('pageTitle').textContent = 'Client Enquiries'; grid.style.display = 'none'; enquiriesView.style.display = 'block'; addBtn.style.display = 'none'; bulkBtn.style.display = 'none'; loadEnquiries(); }
+    else { document.getElementById('pageTitle').textContent = 'My Designs'; grid.style.display = 'grid'; enquiriesView.style.display = 'none'; addBtn.style.display = 'inline-block'; bulkBtn.style.display = 'inline-block'; }
   }
 
   async function loadEnquiries() {
@@ -467,10 +551,20 @@
     const list = document.getElementById('enquiriesList');
     if (!enquiries.length) { list.innerHTML = '<div class="empty-state"><h3>No enquiries yet</h3><p>When clients request a quotation, they\'ll appear here.</p></div>'; return; }
     list.innerHTML = enquiries.map(e => {
-      const date = new Date(e.created_at + 'Z').toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      // FIXED DATE PARSING FOR POSTGRESQL
+      let date = '—';
+      try {
+        if (e.created_at) {
+          const d = new Date(e.created_at);
+          if (!isNaN(d.getTime())) {
+            date = d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          }
+        }
+      } catch (err) {}
+
       const designInfo = e.design_title
         ? `<div class="enquiry-design-block"><span class="enquiry-design-label">Interested in:</span><span class="enquiry-design-name">${escapeHtml(e.design_title)}</span></div>`
-        : `<div class="enquiry-design-block"><span class="enquiry-design-label">Interested in:</span><span class="enquiry-design-name" style="color:#999;font-style:italic;">General enquiry (no specific design)</span></div>`;
+        : `<div class="enquiry-design-block"><span class="enquiry-design-label">Interested in:</span><span class="enquiry-design-name" style="color:#999;font-style:italic;">General enquiry</span></div>`;
       return `
         <div class="enquiry-card ${e.status.toLowerCase()}">
           <div class="enquiry-head">
@@ -518,101 +612,6 @@
   let toastTimer;
   function toast(msg, isError = false) { const el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast show' + (isError ? ' error' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3500); }
   function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-// ============ BULK UPLOAD ============
-let isBulkUploading = false;
-
-function openBulkUpload() {
-    if (isBulkUploading) return toast('Please wait for the current upload to finish', true);
-    document.getElementById('bulkOverlay').classList.add('active');
-    document.getElementById('bulk_files').value = '';
-    document.getElementById('bulk_progress').style.display = 'none';
-    document.getElementById('bulk_upload_btn').disabled = false;
-    document.getElementById('bulk_upload_btn').textContent = 'Start Upload';
-}
-
-function closeBulkUpload() {
-    if (isBulkUploading) return toast('Cannot close while uploading', true);
-    document.getElementById('bulkOverlay').classList.remove('active');
-}
-
-async function startBulkUpload() {
-    const files = document.getElementById('bulk_files').files;
-    const category = document.getElementById('bulk_category').value;
-    
-    if (!files.length) return toast('Please select at least one image', true);
-    
-    isBulkUploading = true;
-    const btn = document.getElementById('bulk_upload_btn');
-    const progressBar = document.getElementById('bulk_bar');
-    const statusText = document.getElementById('bulk_status');
-    const progressContainer = document.getElementById('bulk_progress');
-    
-    btn.disabled = true;
-    btn.textContent = 'Uploading...';
-    progressContainer.style.display = 'block';
-    
-    let successCount = 0;
-    let failCount = 0;
-    
-    for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        
-        // Update UI
-        const percent = Math.round(((i) / files.length) * 100);
-        progressBar.style.width = percent + '%';
-        statusText.textContent = `Uploading ${i + 1} of ${files.length}: ${file.name}`;
-        
-        try {
-            // 1. Upload the image file
-            const formData = new FormData();
-            formData.append('image', file);
-            
-            const uploadRes = await fetch('/api/auth/upload', {
-                method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + token },
-                body: formData
-            });
-            
-            if (!uploadRes.ok) throw new Error('Image upload failed');
-            const uploadData = await uploadRes.json();
-            
-            // 2. Create the design record in the database
-            const designPayload = {
-                title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension for title
-                category: category,
-                description: 'Bulk uploaded image',
-                image_url: uploadData.url,
-                price: 0,
-                show_price: false
-            };
-            
-            const designRes = await api('/api/auth/designs', { 
-                method: 'POST', 
-                body: JSON.stringify(designPayload) 
-            });
-            
-            if (!designRes.ok) throw new Error('Database save failed');
-            successCount++;
-            
-        } catch (err) {
-            console.error(`Failed to upload ${file.name}:`, err);
-            failCount++;
-        }
-        
-        // Small 500ms delay between uploads to prevent hammering the server
-        await new Promise(resolve => setTimeout(resolve, 500));
-    }
-    
-    // Finished
-    progressBar.style.width = '100%';
-    progressBar.style.background = '#3fb950';
-    statusText.textContent = `✅ Complete! ${successCount} succeeded, ${failCount} failed.`;
-    btn.textContent = 'Done';
-    isBulkUploading = false;
-    
-    toast(`Bulk upload finished: ${successCount} added.`);
-    loadDesigns(); // Refresh the grid
-}
 
   loadDesigns();
   loadEnquiriesBadge();
