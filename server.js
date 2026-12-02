@@ -39,6 +39,7 @@ app.get('/gallery', (req, res) => res.sendFile(path.join(__dirname, 'gallery.htm
 app.get('/about', (req, res) => res.sendFile(path.join(__dirname, 'about.html')));
 app.get('/contact', (req, res) => res.sendFile(path.join(__dirname, 'contact.html')));
 app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, 'privacy.html')));
+app.get('/services', (req, res) => res.sendFile(path.join(__dirname, 'services.html')));
 
 // ---- ADMIN PAGES ----
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin-login.html')));

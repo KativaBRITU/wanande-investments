@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Services — Wanande Investments</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f8f5f1; color: #2c2c2c; line-height: 1.6; }
+
+  /* Header */
+  header { background: #1a1a1a; color: #fff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { font-size: 1.4rem; letter-spacing: 1px; font-weight: 600; }
+  header h1 span { color: #c9a56a; }
+  header nav { display: flex; gap: 20px; align-items: center; }
+  header nav a { color: #ccc; text-decoration: none; font-size: 0.9rem; transition: color 0.15s; }
+  header nav a:hover, header nav a.active { color: #c9a56a; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, #2c2c2c 0%, #4a3f35 100%); color: #fff; padding: 60px 40px; text-align: center; }
+  .hero h2 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 600; }
+  .hero p { color: #d4c9bd; font-size: 1rem; max-width: 600px; margin: 0 auto; }
+
+  /* Services Grid */
+  .services-container { max-width: 1200px; margin: 60px auto; padding: 0 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+  
+  .service-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; }
+  .service-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+  
+  .service-img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .service-content { padding: 24px; }
+  .service-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 10px; color: #1a1a1a; }
+  .service-desc { font-size: 0.95rem; color: #666; margin-bottom: 20px; line-height: 1.6; }
+  
+  .btn-service { display: inline-block; background: #1a1a1a; color: #c9a56a; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: background 0.2s; }
+  .btn-service:hover { background: #000; color: #fff; }
+
+  /* Footer */
+  footer { background: #1a1a1a; color: #ccc; padding: 40px 20px; text-align: center; margin-top: 60px; }
+  footer img { height: 60px; margin-bottom: 15px; filter: brightness(0) invert(1); }
+  footer .f-title { font-size: 1.1rem; color: #c9a56a; margin-bottom: 5px; }
+  footer .f-sub { font-size: 0.9rem; margin-bottom: 15px; font-style: italic; }
+  footer .f-contact { font-size: 0.85rem; color: #aaa; margin-bottom: 15px; }
+  footer .f-copy { font-size: 0.8rem; color: #666; border-top: 1px solid #333; padding-top: 15px; margin-top: 15px; }
+
+  @media (max-width: 600px) { header { padding: 16px 20px; } .hero { padding: 40px 20px; } .hero h2 { font-size: 1.6rem; } .services-container { padding: 0 20px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex; align-items:center; gap:15px;">
+    <img src="/logo.jpeg" alt="Wanande Logo" style="height: 60px; width: auto; border-radius: 5px;">
+    <div>
+      <h1>WANANDE <span>INVESTMENTS</span></h1>
+      <div class="tagline" style="color:#c9a56a; font-style:italic;">From concept to creation</div>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Gallery</a>
+    <a href="/services" class="active">Services</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Our Expertise</h2>
+  <p>We deliver comprehensive construction, joinery, and maintenance solutions across Namibia — built with precision and care.</p>
+</section>
+
+<div class="services-container">
+  <!-- Service 1 -->
+  <div class="service-card">
+    <img src="/images/construction.jpg" alt="Construction & Renovation" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">Construction & Renovation</h3>
+      <p class="service-desc">Complete building and renovation services for residential and commercial properties, including government buildings.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+
+  <!-- Service 2 -->
+  <div class="service-card">
+    <img src="/images/joinery.jpg" alt="Joinery & Carpentry" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">Joinery & Carpentry</h3>
+      <p class="service-desc">Custom kitchens, wardrobes, and cabinetry built to your exact specifications using premium materials.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+
+  <!-- Service 3 -->
+  <div class="service-card">
+    <img src="/images/electrical.jpg" alt="Electrical Wiring" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">Electrical Wiring</h3>
+      <p class="service-desc">Safe, certified electrical installations, repairs, and maintenance for homes and businesses.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+
+  <!-- Service 4 -->
+  <div class="service-card">
+    <img src="/images/appliances.jpg" alt="Home Appliances" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">Home Appliances</h3>
+      <p class="service-desc">Professional installation and fitting of household appliances, ensuring they run perfectly from day one.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+
+  <!-- Service 5 -->
+  <div class="service-card">
+    <img src="/images/welding.jpg" alt="Welding & Metal Fabrication" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">Welding & Metal Fabrication</h3>
+      <p class="service-desc">Custom gates, burglar bars, and structural metalwork crafted to the highest safety standards.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+
+  <!-- Service 6 -->
+  <div class="service-card">
+    <img src="/images/maintenance.jpg" alt="General Maintenance" class="service-img">
+    <div class="service-content">
+      <h3 class="service-title">General Maintenance</h3>
+      <p class="service-desc">Ongoing upkeep and repair services to keep your property in top condition all year round.</p>
+      <a href="/contact" class="btn-service">Request a Quote</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <img src="/logo.jpeg" alt="Wanande">
+  <p class="f-title">Wanande Investments</p>
+  <p class="f-sub">From concept to creation.</p>
+  <div class="f-contact">
+    <strong>Mr. Fillemon</strong> (CEO)<br>
+    Phone: +264 81 868 6749<br>
+    Email: abbyanande@gmail.com<br>
+    Address: 19C Ongava street, Okuryangava, Windhoek
+  </div>
+  <p class="f-copy">© 2026 Wanande Investments. All rights reserved. · <a href="/privacy" style="color:#c9a56a; text-decoration:none;">Privacy Policy</a></p>
+</footer>
+
+</body>
+</html>
