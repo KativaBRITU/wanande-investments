@@ -22,8 +22,8 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Rate Limiting
 const limiter = rateLimit({
-    windowMs: 50 * 60 * 1000,
-    max: 100,
+    windowMs: 15 * 60 * 1000,
+    max: 1000, // Increased for bulk uploads
     message: 'Too many requests from this IP, please try again later.'
 });
 app.use(limiter);
@@ -52,11 +52,12 @@ app.get('/ops-7721/console', (req, res) => res.sendFile(path.join(__dirname, 'op
 
 // Start Server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
     console.log('Server running on port ' + PORT);
     console.log('Public site:  http://localhost:' + PORT + '/');
     console.log('Admin login:  http://localhost:' + PORT + '/admin');
     console.log('Ops Console:  http://localhost:' + PORT + '/ops-7721');
 });
-// Increase server timeout to 5 minutes for large uploads
+
+// Increase server timeout to 5 minutes for large bulk uploads
 server.timeout = 300000; 
