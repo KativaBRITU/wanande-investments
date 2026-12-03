@@ -1,1 +1,62 @@
-﻿
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ops Access — Tribams</title>
+<link rel="icon" type="image/jpeg" href="/logo.jpeg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Courier New', monospace; background: #0a0e14; color: #c9d1d9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login-box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 40px 36px; width: 100%; max-width: 400px; }
+  .login-box h1 { font-size: 1rem; color: #58a6ff; margin-bottom: 6px; letter-spacing: 2px; }
+  .login-box .sub { color: #8b949e; font-size: 0.75rem; margin-bottom: 28px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.72rem; color: #8b949e; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  .form-group input { width: 100%; padding: 10px 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 5px; color: #c9d1d9; font-family: inherit; font-size: 0.9rem; }
+  .form-group input:focus { outline: none; border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15); }
+  .password-wrapper { position: relative; }
+  .password-wrapper input { padding-right: 40px; }
+  .eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: #8b949e; padding: 0; }
+  .eye-btn:hover { color: #58a6ff; }
+  .btn { width: 100%; padding: 11px; background: #238636; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-family: inherit; font-size: 0.88rem; font-weight: 600; margin-top: 8px; letter-spacing: 1px; }
+  .btn:hover { background: #2ea043; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .error { background: #3d1518; border: 1px solid #6e2b2b; color: #f85149; padding: 10px 12px; border-radius: 5px; font-size: 0.82rem; margin-bottom: 16px; display: none; }
+  .error.show { display: block; }
+  .warning { font-size: 0.7rem; color: #8b949e; margin-top: 22px; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="login-box">
+  <h1>🔒 OPS ACCESS</h1>
+  <div class="sub">tribams.com · security console</div>
+  <div class="error" id="error"></div>
+  <div class="form-group"><label>Username</label><input type="text" id="username" autocomplete="off"></div>
+  <div class="form-group"><label>Password</label><div class="password-wrapper"><input type="password" id="password" autocomplete="off"><button type="button" class="eye-btn" onclick="togglePassword()">👁️</button></div></div>
+  <button class="btn" id="btn" onclick="doLogin()">AUTHENTICATE</button>
+  <div class="warning">Unauthorized access is monitored and logged.<br>All sessions are recorded.</div>
+</div>
+<script>
+async function doLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('btn');
+  const err = document.getElementById('error');
+  err.classList.remove('show');
+  if (!username || !password) { err.textContent = 'Username and password required.'; err.classList.add('show'); return; }
+  btn.disabled = true; btn.textContent = 'AUTHENTICATING...';
+  try {
+    const res = await fetch('/api/auth/ops-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const result = await res.json();
+    if (!res.ok) { err.textContent = result.message || 'Authentication failed.'; err.classList.add('show'); btn.disabled = false; btn.textContent = 'AUTHENTICATE'; return; }
+    localStorage.setItem('ops_token', result.token);
+    localStorage.setItem('ops_user', JSON.stringify(result.user));
+    window.location.href = '/ops-7721/console';
+  } catch (e) { err.textContent = 'Network error.'; err.classList.add('show'); btn.disabled = false; btn.textContent = 'AUTHENTICATE'; }
+}
+function togglePassword() { const input = document.getElementById('password'); const icon = document.querySelector('.eye-btn'); if (input.type === 'password') { input.type = 'text'; icon.textContent = '🙈'; } else { input.type = 'password'; icon.textContent = '👁️'; } }
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
