@@ -7,10 +7,12 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { Resend } = require('resend');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'wanande_super_secret_key';
 const OPS_JWT_SECRET = process.env.OPS_JWT_SECRET || 'fallback_ops_secret';
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // ============ FILE UPLOAD CONFIG ============
 const uploadsDir = './uploads';
@@ -35,17 +37,12 @@ const upload = multer({
     }
 });
 
-// ============ EMAIL HELPER ============
+// ============ EMAIL HELPER (RESEND) ============
 async function sendEnquiryEmail({ name, email, phone, message, design_title }) {
     try {
-        const nodemailer = require('nodemailer');
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-            tls: { rejectUnauthorized: false }
-        });
-        await transporter.sendMail({
-            from: `"Wanande Website" <${process.env.EMAIL_USER}>`,
+        if (!process.env.RESEND_API_KEY) return;
+        await resend.emails.send({
+            from: 'Wanande Website <onboarding@resend.dev>',
             to: 'abbyanande@gmail.com',
             subject: `New Enquiry: ${design_title || 'General'} — from ${name}`,
             html: `
@@ -56,13 +53,11 @@ async function sendEnquiryEmail({ name, email, phone, message, design_title }) {
                 <p><strong>Phone:</strong> ${phone || '—'}</p>
                 <p><strong>Message:</strong></p>
                 <p style="background:#f4f4f4;padding:12px;border-radius:6px;">${message}</p>
-                <hr>
-                <p style="color:#888;font-size:12px;">Reply directly to ${email}.</p>
             `
         });
-        console.log('✅ Enquiry email sent to owner');
+        console.log('✅ Enquiry email sent to owner via Resend');
     } catch (e) {
-        console.error('❌ Email error:', e.message);
+        console.error('❌ Resend error:', e.message);
     }
 }
 
@@ -101,7 +96,6 @@ function authenticateOps(req, res, next) {
 }
 
 // ============ AUTH ROUTES ============
-
 router.post('/register', async (req, res) => {
     const { name, email, password, role } = req.body;
     if (!name || !email || !password) return res.status(400).json({ message: 'Name, email and password are required.' });
@@ -144,7 +138,6 @@ router.post('/login', async (req, res) => {
 });
 
 // ============ PASSWORD RESET ROUTES ============
-
 router.post('/forgot-password', async (req, res) => {
     const { email } = req.body;
     if (!email) return res.status(400).json({ message: 'Email is required.' });
@@ -165,22 +158,17 @@ router.post('/forgot-password', async (req, res) => {
         console.log('🔗 RESET LINK:', resetLink);
 
         try {
-            if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-                const nodemailer = require('nodemailer');
-                const transporter = nodemailer.createTransport({
-                    service: 'gmail',
-                    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-                    tls: { rejectUnauthorized: false }
-                });
-                await transporter.sendMail({
-                    from: `"Wanande Support" <${process.env.EMAIL_USER}>`,
+            if (process.env.RESEND_API_KEY) {
+                await resend.emails.send({
+                    from: 'Wanande Support <onboarding@resend.dev>',
                     to: email,
                     subject: 'Password Reset Request — Wanande Investments',
                     html: `<h2>Password Reset</h2><p><a href="${resetLink}">Reset My Password</a></p><p>Expires in 1 hour.</p>`
                 });
+                console.log('✅ Reset email sent via Resend to', email);
             }
         } catch (emailErr) {
-            console.error('❌ Email error (Ignored):', emailErr.message);
+            console.error('❌ Resend error (Ignored):', emailErr.message);
         }
         return res.json({ message: 'If that email is registered, a reset link has been sent.' });
     } catch (err) {
@@ -206,7 +194,6 @@ router.post('/reset-password', async (req, res) => {
 });
 
 // ============ DESIGN ROUTES ============
-
 router.get('/designs', async (req, res) => {
     try {
         const result = await db.query('SELECT * FROM designs ORDER BY created_at DESC');
@@ -265,7 +252,6 @@ router.post('/upload', authenticateToken, authorizeRole(['owner']), upload.singl
 });
 
 // ============ ENQUIRY ROUTES ============
-
 router.post('/enquiries', async (req, res) => {
     const { design_id, design_title, name, email, phone, message, website_url } = req.body;
     const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip || 'unknown';
@@ -287,7 +273,7 @@ router.post('/enquiries', async (req, res) => {
             [design_id || null, design_title || '', name, email, phone || '', message]
         );
         console.log(`📩 New enquiry from ${name} <${email}>`);
-        if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+        if (process.env.RESEND_API_KEY) {
             sendEnquiryEmail({ name, email, phone, message, design_title }).catch(e => console.error(e.message));
         }
         res.status(201).json({ message: 'Thank you! Your enquiry has been received.', id: result.rows[0].id });
@@ -321,7 +307,6 @@ router.put('/enquiries/:id', authenticateToken, authorizeRole(['owner']), async 
 });
 
 // ============ OPS ROUTES ============
-
 router.post('/ops-login', async (req, res) => {
     const { username, password } = req.body;
     const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip || 'unknown';
