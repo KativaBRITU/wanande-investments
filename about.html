@@ -1,1 +1,119 @@
-﻿
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us — Wanande Investments</title>
+<link rel="icon" type="image/jpeg" href="/logo.jpeg">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f8f5f1; color: #2c2c2c; line-height: 1.6; }
+  header { background: #1a1a1a; color: #fff; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  header h1 { font-size: 1.4rem; letter-spacing: 1px; font-weight: 600; }
+  header h1 span { color: #c9a56a; }
+  header .tagline { font-size: 0.85rem; color: #aaa; }
+  header nav { display: flex; gap: 20px; align-items: center; }
+  header nav a { color: #ccc; text-decoration: none; font-size: 0.9rem; transition: color 0.15s; }
+  header nav a:hover, header nav a.active { color: #c9a56a; }
+  .hero { background: linear-gradient(135deg, #2c2c2c 0%, #4a3f35 100%); color: #fff; padding: 70px 40px; text-align: center; }
+  .hero h2 { font-size: 2.4rem; margin-bottom: 12px; font-weight: 600; }
+  .hero p { color: #d4c9bd; font-size: 1.05rem; max-width: 680px; margin: 0 auto; }
+  section { padding: 60px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-title { font-size: 1.8rem; margin-bottom: 14px; color: #1a1a1a; }
+  .section-sub { color: #888; margin-bottom: 30px; font-size: 1rem; }
+  .story p { margin-bottom: 16px; color: #444; font-size: 1rem; line-height: 1.75; }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin-top: 30px; }
+  .why-card { background: #fff; border-radius: 12px; padding: 28px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-top: 3px solid #c9a56a; }
+  .why-icon { font-size: 2rem; margin-bottom: 12px; }
+  .why-card h4 { font-size: 1.1rem; margin-bottom: 8px; color: #1a1a1a; }
+  .why-card p { font-size: 0.92rem; color: #666; }
+  .stats-section { background: #1a1a1a; color: #fff; padding: 60px 40px; text-align: center; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+  .stat-num { font-size: 2.6rem; font-weight: 700; color: #c9a56a; margin-bottom: 6px; }
+  .stat-label { color: #ccc; font-size: 0.92rem; }
+  .cta-section { background: #f8f5f1; padding: 70px 40px; text-align: center; }
+  .cta-section h2 { font-size: 2rem; margin-bottom: 14px; color: #1a1a1a; }
+  .cta-section p { color: #666; margin-bottom: 28px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: #c9a56a; color: #1a1a1a; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; }
+  .btn-primary:hover { background: #b8944f; }
+  .btn-outline { background: transparent; color: #1a1a1a; padding: 14px 32px; border: 2px solid #1a1a1a; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; }
+  .btn-outline:hover { background: #1a1a1a; color: #fff; }
+  footer { background: #1a1a1a; color: #ccc; padding: 40px 20px; text-align: center; }
+  footer img { height: 60px; margin-bottom: 15px; filter: brightness(0) invert(1); }
+  footer .f-title { font-size: 1.1rem; color: #c9a56a; margin-bottom: 5px; }
+  footer .f-sub { font-size: 0.9rem; margin-bottom: 15px; font-style: italic; }
+  footer .f-contact { font-size: 0.85rem; color: #aaa; margin-bottom: 15px; }
+  footer .f-copy { font-size: 0.8rem; color: #666; border-top: 1px solid #333; padding-top: 15px; margin-top: 15px; }
+  @media (max-width: 600px) { header { padding: 16px 20px; } .hero { padding: 50px 20px; } .hero h2 { font-size: 1.8rem; } section { padding: 40px 20px; } header nav { flex-wrap: wrap; gap: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex; align-items:center; gap:15px;">
+    <img src="/logo.jpeg" alt="Wanande Logo" style="height: 60px; width: auto; border-radius: 5px;">
+    <div>
+      <h1>WANANDE <span>INVESTMENTS</span></h1>
+      <div class="tagline" style="color:#c9a56a; font-style:italic;">From concept to creation</div>
+    </div>
+  </div>
+  <nav>
+    <a href="/">Gallery</a>
+    <a href="/services">Services</a>
+    <a href="/about" class="active">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Crafting Spaces That Tell Your Story</h2>
+  <p>Wanande Investments delivers custom interior design and furniture solutions that blend craftsmanship, functionality, and timeless style.</p>
+</section>
+
+<section class="story">
+  <h2 class="section-title">Our Story</h2>
+  <p>Founded 6 years ago by Mr. Fillemon, Wanande Investments has grown from a dedicated workshop into a trusted full-service provider. We are proud to have successfully delivered renovation and construction projects for government buildings across Windhoek and beyond.</p>
+  <p>Every space we design is built around one question — how will this space serve the people who use it every day? The answer shapes everything from the materials we choose to the smallest finishing detail.</p>
+  <p>We work closely with each client, listening first and designing second. The result is a portfolio of spaces that feel personal, practical, and built to last.</p>
+</section>
+
+<section>
+  <h2 class="section-title">🛋️ Why Choose Wanande</h2>
+  <p class="section-sub">Four commitments that guide every project we deliver.</p>
+  <div class="why-grid">
+    <div class="why-card"><div class="why-icon">🎨</div><h4>Custom Design</h4><p>No two spaces are alike. Every design is tailored to your lifestyle, budget, and taste.</p></div>
+    <div class="why-card"><div class="why-icon">🔨</div><h4>Quality Craftsmanship</h4><p>We use trusted materials and skilled artisans. What we build is built to last.</p></div>
+    <div class="why-card"><div class="why-icon">💬</div><h4>Clear Communication</h4><p>Quotes, timelines, and progress updates — no surprises. You'll always know where your project stands.</p></div>
+    <div class="why-card"><div class="why-icon">🏛️</div><h4>Government Trusted</h4><p>With a 6-year track record of renovating government buildings, our team adheres to the highest standards.</p></div>
+  </div>
+</section>
+
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-num">6+</div><div class="stat-label">Years of Experience</div></div>
+    <div class="stat-item"><div class="stat-num">150+</div><div class="stat-label">Projects Completed</div></div>
+    <div class="stat-item"><div class="stat-num">200+</div><div class="stat-label">Happy Clients</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Custom Designs</div></div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Ready to Transform Your Space?</h2>
+  <p>Browse our portfolio or send us a quotation request — we'll respond within 24 hours.</p>
+  <div class="cta-buttons">
+    <a href="/" class="btn-primary">Browse Designs</a>
+    <a href="/contact" class="btn-outline">Request a Quotation</a>
+  </div>
+</section>
+
+<footer>
+  <img src="/logo.jpeg" alt="Wanande">
+  <p class="f-title">Wanande Investments</p>
+  <p class="f-sub">From concept to creation.</p>
+  <div class="f-contact">
+    <strong>Mr. Fillemon</strong> (CEO)<br>Phone: +264 81 868 6749<br>Email: abbyanande@gmail.com<br>Address: 19C Ongava street, Okuryangava, Windhoek
+  </div>
+  <p class="f-copy">© 2026 Wanande Investments. All rights reserved. · <a href="/privacy" style="color:#c9a56a; text-decoration:none;">Privacy Policy</a></p>
+</footer>
+</body>
+</html>
